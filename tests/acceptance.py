@@ -175,6 +175,26 @@ def set_password_age(conn, login_name, days):
         return False
 
 
+def ensure_preset_messages(conn):
+    """测试准备：确保存在两条预置的历史恶意文本记录，用于独立验证输出阶段的 HTML 转义。
+
+    这两条记录由 db/01_init_fresh.sql 直接写入数据库（绕过输入过滤器），
+    目的正是验证"入库存原文、输出才转义"。若被其他实验操作删除则补回。
+    """
+    if not conn:
+        return
+    try:
+        rows = db_query(conn, "SELECT content FROM security_message WHERE author='实验预置数据'")
+        have = set(r[0] for r in rows)
+        for content in ["<svg onload=alert(1)>", "&#97;&#108;&#101;&#114;&#116;&#40;&#49;&#41;"]:
+            if content not in have:
+                db_query(conn, "INSERT INTO security_message(author,content,created_at) VALUES('实验预置数据',%s,NOW())",
+                          (content,))
+                log("已补回预置输出转义样本: %s" % content)
+    except Exception as e:
+        log("ensure_preset_messages failed: %r" % (e,))
+
+
 # ---------------------------------------------------------------- 预检
 def preflight():
     log("== 预检：确认目标是本地实验环境 ==")
@@ -428,9 +448,10 @@ def test_a_group(conn):
 
 
 # ---------------------------------------------------------------- B 组
-def test_b_group(ctx_user):
+def test_b_group(ctx_user, conn):
     log("")
     log("== B 组：入侵防范 ==")
+    ensure_preset_messages(conn)
     c = new_client()
     login(c, ctx_user["user"], ctx_user["password"])
 
@@ -683,7 +704,7 @@ def main():
     if not preflight():
         return
     ctx = test_a_group(conn)
-    test_b_group(ctx)
+    test_b_group(ctx, conn)
     test_business(ctx, conn)
     conn = None
 

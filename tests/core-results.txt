@@ -26,4 +26,15 @@ PASS | B XSS sample 3
 PASS | B XSS sample 4
 PASS | B XSS sample 5
 PASS | B XSS sample 6
-TOTAL 28 PASS (core only; no HTTP or database)
+PASS | B rule union select
+PASS | B rule time blind
+PASS | B rule xpath error
+PASS | B rule script tag
+PASS | B rule event handler
+PASS | B rule normal input is null
+PASS | B rule does not leak payload
+PASS | B bypass sample 1
+PASS | B bypass sample 2
+PASS | B bypass sample 3
+PASS | B bypass sample 4
+TOTAL 39 PASS (core only; no HTTP or database)
