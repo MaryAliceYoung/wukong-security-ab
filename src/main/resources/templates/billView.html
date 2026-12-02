@@ -1,0 +1,29 @@
+<header th:replace="common/headerAndLeft.html"></header>
+    <div class="right">
+        <div class="location">
+            <strong>你现在所在的位置是:</strong>
+            <span>账单管理页面 >> 账单信息查看页面</span>
+        </div>
+        <div class="providerView">
+            <p><strong>订单编号：</strong><span th:text="${bill.billCode}"></span></p>
+            <p><strong>商品名称：</strong><span th:text="${bill.goodsName}"></span></p>
+            <p><strong>众筹用户：</strong><span th:text="${bill.userName}"></span></p>
+             <p><strong>数量：</strong><span th:text="${bill.accounts}"></span></p>
+            <p><strong>总价：</strong><span th:text="${bill.totalPrice}"></span></p>
+            <p><strong>描述：</strong><span th:text="${bill.description==null || bill.description==''?'无':bill.description}"></span></p>
+            <p th:if="${bill.state==1}"><strong>状态：</strong><span >待支付</span></p>
+            <p th:if="${bill.state==2}"><strong>状态：</strong><span>待收货</span></p>
+            <p th:if="${bill.state==3}"><strong>状态：</strong><span>已收货</span></p>
+            <p th:if="${bill.state==4}"><strong>状态：</strong><span>退回</span></p>
+            <p><strong>创建时间：</strong><span th:text="${#dates.format(bill.createtime,'yyyy年MM月dd日')}"></span></p>
+
+
+            <a href="javaScript:void(0);history.back(-1)">返回</a>
+            
+        </div>
+    </div>
+</section>
+<footer th:replace="common/footer.html"></footer>
+
+</body>
+</html>

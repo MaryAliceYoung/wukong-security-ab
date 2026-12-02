@@ -1,0 +1,29 @@
+PASS | A weak password
+PASS | A mixed password
+PASS | A missing lowercase
+PASS | A missing symbol
+PASS | A short
+PASS | A salted hash verify
+PASS | A wrong password
+PASS | A random salt
+PASS | A 90 day boundary
+PASS | A before 90 days
+PASS | A fail four not locked
+PASS | A fail five lock 10min
+PASS | A automatic unlock boundary
+PASS | B normal Chinese text
+PASS | B normal apostrophe
+PASS | B normal complex password
+PASS | B SQL sample 1
+PASS | B SQL sample 2
+PASS | B SQL sample 3
+PASS | B SQL sample 4
+PASS | B SQL sample 5
+PASS | B SQL sample 6
+PASS | B XSS sample 1
+PASS | B XSS sample 2
+PASS | B XSS sample 3
+PASS | B XSS sample 4
+PASS | B XSS sample 5
+PASS | B XSS sample 6
+TOTAL 28 PASS (core only; no HTTP or database)

@@ -1,0 +1,121 @@
+<header th:replace="common/headerAndLeft.html"></header>
+
+
+<div class="right">
+        <div class="location">
+            <strong>你现在所在的位置是:</strong>
+            <span>用户管理页面 >> 用户修改页面</span>
+        </div>
+        <div class="providerAdd">
+            <form action="#" id="myForm" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="id" id="id" th:value="${user0.id}"/>
+                <!--div的class 为error是验证错误，ok是验证成功-->
+                <div>
+                    <label for="loginName">用户名称：</label>
+                    <input type="text" name="loginName" id="loginName" th:value="${user0.loginName}"/>
+                    <span >*</span>
+                </div>
+
+                <div>
+                    <label for="phone">用户电话：</label>
+                    <input type="text" name="phone" id="phone" th:value="${user0.phone}"/>
+                    <span >*</span>
+                </div>
+                <!--
+                
+               -->
+                <div>
+                    <label for="picPath">原图：</label>
+                    <img th:src="|/outsideImg/${user0.picPath}|" width="200px" height="200px"/><br/>
+                    <label for="picPath">图片：</label>
+                    <input type="file" name="picPath" id="picPath"/>
+                    <span></span>
+                </div>
+                <div>
+                    <label >用户状态：</label>
+                    <span th:text="${user0.isDeleted==0}?启用状态:冻结状态"></span>
+                    <input type="radio" name="isDeleted" th:checked="${user0.isDeleted==1}?'checked'" value="1"/>冻结
+                    <input type="radio" name="isDeleted" th:checked="${user0.isDeleted==0}?'checked'"  value="0"/>启用
+                </div>
+                <div class="providerAddBtn">
+                    <!--<a href="#">保存</a>-->
+                    <!--<a href="userList.html">返回</a>-->
+                    <input type="button" value="保存" id="btn"/>
+                    <input type="button" value="返回" id="backBtn"/>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</section>
+<footer th:replace="common/footer.html"></footer>
+
+    <script th:attr="nonce=${#request.getAttribute('cspNonce')}" th:inline="javascript">
+        var ctx=[[@{/}]];
+    //ajax异步请求发送请求
+        $(function () { $("#backBtn").click(function(){history.back();});
+            $("#btn").click(function (result) {
+                //判断入参是否验证是否通过
+                //修改
+            	   //添加表单验证，此处暂时做简单的判空验证
+                if($("#loginName").val()==""){
+                	$("#loginName").next().html("用户名不能为空").css("color","red");
+                	return false;
+                }
+                $("#loginName").html("");
+               
+             
+                if($("#phone").val()==""){
+                	$("#phone").next().html("电话不能为空").css("color","red");
+                	return false;
+                }
+                $("#phone").html("");
+
+                //文件上传的判断
+                var fileName=$("#picPath").val();
+                if(fileName==""||fileName==null){
+                    $("#picPath").next().html("请选择文件！").css("color","red");
+                    return false;
+                }else if(!fileName.endsWith("jpg")&&!fileName.endsWith("png")&&!fileName.endsWith("gif")&&!fileName.endsWith("bmp")){
+                    $("#picPath").next().html("您上传的图片格式不正确！").css("color","red");
+                    return false;
+                }
+
+                //要实现文件上传
+                var id=$("#id").val();
+                var loginName=$("#loginName").val().trim();
+                var phone=$("#phone").val().trim();
+                var file=document.getElementById("picPath").files[0];
+                var formData=new FormData();
+                formData.append('id',id);
+                formData.append('loginName',loginName);
+                formData.append('phone',phone);
+                formData.append('file',file);
+
+                $.ajax({
+                    url:ctx+"user/updateUser.html",
+                    type:'post',
+                    data:formData,
+                    contentType:false,
+                    processData:false,
+                    mineType:'multipart/form-data',
+                    success:function (result) {
+                        if(result==0){
+                            alert("修改失败！");
+                        }else{
+                            alert("修改成功！");
+                            location.href=ctx+"user/getUsers.html";
+                        }
+                    },
+                    error:function (result) {
+                        console.log(result);
+                    }
+                });
+            });
+        });
+
+    </script>
+
+
+</body>
+</html>

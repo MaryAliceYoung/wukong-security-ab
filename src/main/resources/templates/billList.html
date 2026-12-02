@@ -1,0 +1,74 @@
+<header th:replace="common/headerAndLeft.html"></header>
+
+<div class="right">
+	<div class="location">
+		<strong>你现在所在的位置是:</strong> <span>订单管理页面</span>
+	</div>
+	<div class="search">
+	</div>
+	<table class="providerTable" cellpadding="0" cellspacing="0">
+		<tr class="firstTr">
+			<th width="10%">订单编号</th>
+			<th width="20%">众筹商品名称</th>
+			<th width="10%">参与用户</th>
+			<th width="5%">数量</th>
+			<th width="10%">总金额</th>
+			<th width="10%">状态</th>
+			<th width="15%">创建日期</th>
+			<th width="30%">操作</th>
+		</tr>
+			<tr th:each="bill : ${info.list}">
+				<td th:text="${bill.billCode}"></td>
+				<td th:text="${bill.goodsName}"></td>
+				<td th:text="${bill.userName}"></td>
+				<td th:text="${bill.accounts}"></td>
+				<td th:text="${bill.totalPrice}"></td>
+				<td th:if="${bill.state==1}">待支付</td>
+				<td th:if="${bill.state==2}">待收货</td>
+				<td th:if="${bill.state==3}">已收货</td>
+				<td th:if="${bill.state==4}">众筹失败退回</td>
+				<td th:text="${#dates.format(bill.createtime,'yyyy-MM-dd')}"></td>
+				<td>
+						 <a th:href="|${#request.contextPath}/bill/billView.html/${bill.id}|"><img
+							th:src="@{/img/read.png}" alt="查看" title="查看" /></a>
+							<a href="javaScript:void(0)" class="removeBill" th:id="${bill.id}"><img
+								th:src="@{/img/schu.png}" alt="删除" title="删除" /></a>
+						</c:if>
+					</td>
+			</tr>
+		</c:forEach>
+	</table>
+	<!-- <c:import url="/common/pageNav.jsp">
+                <c:param name="pageIndex" value="${pageUtil.pageIndex}"></c:param>
+                <c:param name="pageSize" value="${pageUtil.pageSize}"></c:param>
+                <c:param name="totalPageNum" value="${pageUtil.totalPageNum}"></c:param>
+                <c:param name="totalCount" value="${pageUtil.totalCount}"></c:param>
+            </c:import> -->
+</div>
+</section>
+
+<footer th:replace="common/footer.html"></footer>
+
+<script th:attr="nonce=${#request.getAttribute('cspNonce')}" th:inline="javascript">
+    var ctx=[[@{/}]];
+	$(function() {
+		$(".removeBill").click(function() {
+			if (confirm("是否确认删除？")) {
+				$.get(ctx+"bill/deleteBill.html", {
+					"id" : $(this).attr("id"),
+					"isDeleted":1
+				}, function(result) {
+					if (result == 0) {
+						alert("删除失败!");
+					} else {
+						alert("删除成功!");
+						location.href = ctx+"bill/getBills.html";
+					}
+				});
+			}
+		});
+	});
+</script>
+
+</body>
+</html>

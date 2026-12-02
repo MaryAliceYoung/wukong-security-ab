@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head lang="en">
+    <meta charset="UTF-8">
+    <title>系统登录 - 悟空众筹管理平台</title>
+    <style>
+        label.error{
+            color:red;
+            font-size:12px;
+        }
+    /* input[type='button']{
+        background: #54a4d7;
+        }
+     */
+    </style>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}"/>
+
+    <script th:attr="nonce=${#request.getAttribute('cspNonce')}" type="text/javascript">
+    </script>
+    <script th:src="@{/js/jquery.js}"></script>
+    <script th:src="@{/js/jquery.validate.js}"></script>
+    <script th:src="@{/js/messages_zh.js}"></script>
+</head>
+<body class="login_bg">
+    <section class="loginBox">
+        <header class="loginHeader">
+            <h1> 悟空众筹管理平台</h1>
+        </header>
+        <section class="loginCont">
+            <form class="loginForm" id="myForm" method="post">
+                <div class="inputbox">
+                    <label for="loginName">用户名：</label>
+                    <input id="loginName" type="text" name="loginName" placeholder="请输入用户名" required/>
+                    <span></span>
+                </div>
+                <br/>
+                <div class="inputbox">
+                    <label for="password">密码：</label>
+                    <input id="password" type="password" name="userPassword" placeholder="请输入密码" required/>
+                    <span></span>
+                </div>
+                <div class="subBtn">
+                    <input type="button" value="登录" id="btn"/>
+                    <input type="reset" value="重置"/>
+                    <br/>
+<span>还没有账号，<a th:href="@{/user/register.html}">立即注册</a></span>
+                </div>
+            </form>
+        </section>
+    </section>
+    <script th:attr="nonce=${#request.getAttribute('cspNonce')}" th:inline="javascript">
+        var ctx=[[@{/}]];
+            console.log(ctx);
+        $(function () {
+            //表单验证
+            $("#myForm").validate({
+                rules:{
+                    "loginName":"required",
+                    "userPassword":"required"
+                },
+                messages:{
+                    "loginName":"用户名非空",
+                    "userPassword":"密码非空"
+                }
+            });
+            //后台验证
+            $("#btn").click(function() {
+                if($("#myForm").valid()){//验证表单是否通过验证
+                    var params=$("#myForm").serialize();//表单序列化
+                    $.post(ctx+"user/doLogin.html",params,function(result){
+                        if(result.retcode=="200"){//登录成功
+                            alert(result.retmsg);
+                            location.href=ctx+result.next;
+                        }else{//登录失败
+                            alert(result.retmsg);
+                        }
+                    },"json").fail(function(xhr){alert("请求被拒绝，HTTP "+xhr.status);});
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>

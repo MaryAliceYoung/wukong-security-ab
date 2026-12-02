@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+ <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender"><encoder><pattern>%d{ISO8601} %-5level %logger - %msg%n</pattern></encoder></appender>
+ <appender name="AUDIT" class="ch.qos.logback.core.rolling.RollingFileAppender"><file>logs/security-audit.log</file><rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy"><fileNamePattern>logs/security-audit.%d{yyyy-MM-dd}.log</fileNamePattern><maxHistory>30</maxHistory></rollingPolicy><encoder><pattern>%d{ISO8601} %-5level %msg%n</pattern></encoder></appender>
+ <logger name="SECURITY_AUDIT" level="WARN" additivity="false"><appender-ref ref="AUDIT"/><appender-ref ref="CONSOLE"/></logger>
+ <root level="INFO"><appender-ref ref="CONSOLE"/></root>
+</configuration>

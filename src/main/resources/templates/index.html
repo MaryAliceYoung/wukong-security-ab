@@ -1,0 +1,13 @@
+<header th:replace="common/headerAndLeft.html"></header>
+    <div class="right">
+        <img class="wColck" th:src="@{/img/clock.jpg}" alt=""/>
+        <div class="wFont">
+            <h2 th:text="${session.user?.loginName}"></h2>
+            
+            <p>欢迎来到悟空众筹管理平台!</p>
+        </div>
+    </div>
+</section>
+<footer th:replace="common/footer.html"></footer>
+</body>
+</html>

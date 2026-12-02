@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head lang="en">
+    <meta charset="UTF-8">
+    <title>悟空众筹管理平台</title>
+    <link rel="stylesheet" th:href="@{/css/public.css}"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<!--头部-->
+<header class="publicHeader">
+    <h1>悟空众筹管理平台</h1>
+
+    <div class="publicHeaderR">
+        <p><span>下午好！</span><span style="color: #fff21b" th:text="${session.user?.loginName}"></span> , 欢迎你！</p>
+        <img th:src="|/outsideImg/${session.user?.picPath}|" height="40px"/>
+        <a th:href="|${#request.contextPath}/user/logout.html|">退出</a>
+    </div>
+</header>
+<!--时间-->
+<section class="publicTime">
+    <span id="time"></span>
+</section>
+<!--主体内容-->
+<section class="publicMain">
+    <div class="left">
+        <h2 class="leftH2"><span class="span1"></span>功能列表 <span></span></h2>
+        <nav>
+            <ul class="list">
+                <li th:if="${session.user.role==1}"><a th:href="|${#request.contextPath}/user/getUsers.html?index0=1|">用户管理</a></li>
+                 <li th:if="${session.user.role==1}"><a th:href="|${#httpServletRequest.getContextPath()}/bill/getBills.html?index0=2|">订单管理</a></li>
+                <li><a th:href="@{/lab/messages}">安全实验留言板</a></li><li><a th:href="@{/user/changePassword.html}">修改口令</a></li><li><a th:href="|${#request.contextPath}/user/logout.html?index0=3|">退出系统</a></li>
+            </ul>
+        </nav>
+    </div>
+   <script th:src="@{/js/jquery.js}"></script>
+   <script th:src="@{/js/time.js}"></script>
+   <script th:src="@{/js/js.js}"></script>
+    <!-- 保证左侧功能列表栏每一项点击按钮后选中底色 -->
+    <script th:attr="nonce=${#request.getAttribute('cspNonce')}" type="text/javascript">
+    $(function() {
+    	$(".list li").each(function(index,element){
+    		if("${param.index0}"==index){
+    			$(this).attr("id","active");
+    		}
+    	});
+    });
+    </script>

@@ -1,0 +1,129 @@
+<header th:replace="common/headerAndLeft.html"></header>
+
+<div class="right">
+        <div class="location">
+            <strong>你现在所在的位置是:</strong>
+            <span>用户管理页面 >> 用户添加页面</span>
+        </div>
+        <div class="providerAdd">
+            <form th:action="|${#request.contextPath}/user/addUser.html|" method="post" enctype="multipart/form-data" id="myForm">
+                <!--div的class 为error是验证错误，ok是验证成功-->
+              
+                <div>
+                    <label for="loginName">用户名称：</label>
+                    <input type="text" name="loginName" id="loginName"/>
+                    <span>*请输入用户名称</span>
+                </div>
+                <div>
+                    <label for="userPassword">用户密码：</label>
+                    <input type="password" name="userPassword" id="userPassword"/>
+                    <span>*密码长度必须大于6位小于20位</span>
+
+                </div>
+                <div>
+                    <label for="confirmPwd">确认密码：</label>
+                    <input type="password" name="confirmPwd" id="confirmPwd"/>
+                    <span>*请输入确认密码</span>
+                </div>
+
+                <div>
+                    <label for="phone">用户电话：</label>
+                    <input type="text" name="phone" id="phone"/>
+                    <span >*</span>
+                </div>
+
+                <div>
+                     <label for="picPath">图片：</label>
+                     <input type="file" name="picPath" id="picPath"/>
+                    <span >*</span>
+                  </div>
+
+                <div class="providerAddBtn">
+                    <!--<a href="#">保存</a>-->
+                    <!--<a href="userList.html">返回</a>-->
+                    <input type="button" id="btn" value="保存"/>
+                    <input type="button" value="返回" id="backBtn"/>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</section>
+<footer th:replace="common/footer.html"></footer>
+
+    <script th:attr="nonce=${#request.getAttribute('cspNonce')}" th:inline="javascript">
+        var ctx=[[@{/}]];
+        $(function () { $("#backBtn").click(function(){history.back();});
+            $("#btn").click(function () {
+                //判断
+                //
+                // var str=$("#myForm").serialize();
+                // console.log(str);
+                //添加表单验证，此处暂时做简单的判空验证
+                if($("#loginName").val()==""){
+                	$("#loginName").next().html("用户名不能为空").css("color","red");
+                	return false;
+                }
+            	$("#loginName").next().html("");
+
+                if($("#userPassword").val()==""){
+                	$("#userPassword").next().html("密码不能为空").css("color","red");
+                	return false;
+                }
+            	$("#userPassword").next().html("");
+                if($("#confirmPwd").val()!=$("#userPassword").val()){
+                	$("#confirmPwd").next().html("密码输入不一致").css("color","red");
+                	return false;
+                }
+            	$("#confirmPwd").next().html("");
+
+                if($("#phone").val()==""){
+                	$("#phone").next().html("电话不能为空").css("color","red");
+                	return false;
+                }
+            	$("#phone").next().html("");
+                //文件上传的判断
+                var fileName=$("#picPath").val();
+                if(fileName==""||fileName==null){
+                    $("#picPath").next().html("请选择文件！").css("color","red");
+                    return false;
+                }else if(!fileName.endsWith("jpg")&&!fileName.endsWith("png")&&!fileName.endsWith("gif")&&!fileName.endsWith("bmp")){
+                    $("#picPath").next().html("您上传的图片格式不正确！").css("color","red");
+                    return false;
+                }
+
+                //要实现文件上传
+                var loginName=$("#loginName").val().trim();
+                var userPassword=$("#userPassword").val();
+                var phone=$("#phone").val().trim();
+                var file=document.getElementById("picPath").files[0];
+                var formData=new FormData();
+                formData.append('loginName',loginName);
+                formData.append('userPassword',userPassword);
+                formData.append('phone',phone);
+                formData.append('file',file);
+
+                $.ajax({
+                    url:ctx+"user/addUser.html",
+                    type:'post',
+                    data:formData,
+                    contentType:false,
+                    processData:false,
+                    mineType:'multipart/form-data',
+                    success:function (result) {
+                        if(result==0){
+                            alert("创建失败：用户名重复或密码不符合复杂度要求");
+                        }else{
+                            alert("创建成功！");
+                            location.href=ctx+"user/getUsers.html";
+                        }
+                    },
+                    error:function (result) {
+                        console.log(result);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

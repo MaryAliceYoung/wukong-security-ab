@@ -1,0 +1,71 @@
+<header th:replace="common/headerAndLeft.html"></header>
+
+<div class="right">
+	<div class="location">
+		<strong>你现在所在的位置是:</strong> <span>用户管理页面</span>
+	</div>
+	<div class="search">
+		<form th:action="|${#request.contextPath}/user/getUsers.html|">
+			<span>用户名：</span> <input type="text" name="loginName"
+				th:value="${param.get('loginName')}" placeholder="请输入用户名" />
+
+			<!--  <input type="hidden" name="pageIndex" value="1"/>
+                    <input type="hidden" name="pageSize" value="5"/> -->
+			<input type="submit" value="查询" />
+		</form>
+			<a th:href="|${#request.contextPath}/user/toAddUser.html|">添加用户</a>
+	</div>
+	<!--用户-->
+	<table class="providerTable" cellpadding="0" cellspacing="0">
+		<tr class="firstTr">
+			<th width="20%">名称</th>
+			<th width="20%">状态</th>
+			<th width="30%">创建日期</th>
+			<th width="30%">操作</th>
+		</tr>
+
+
+			<tr th:each="user0 : ${info.list}">
+				<td th:text="${user0.loginName}"></td>
+				<td th:text="${user0.isDeleted==1}?'冻结状态':'启用状态'"></td>
+				<td th:text="${#dates.format(user0.createtime,'yyyy-MM-dd')}"></td>
+				<td>
+						 <a th:href="|${#request.contextPath}/user/userView.html?id=${user0.id}|"><img
+							th:src="@{/img/read.png}" alt="查看" title="查看" /></a>
+						<a th:href="|${#request.contextPath}/user/toUpdateUser.html?id=${user0.id}|"><img
+							th:src="@{/img/xiugai.png}" alt="修改" title="修改" /></a>
+							<a href="javaScript:void(0)" class="removeUser" th:id="${user0.id}"><img
+								th:src="@{/img/schu.png}" alt="冻结" title="冻结" /></a>
+						</c:if>
+					</td>
+			</tr>
+		</c:forEach>
+	</table>
+</div>
+</section>
+
+<footer th:replace="common/footer.html"></footer>
+
+<script th:attr="nonce=${#request.getAttribute('cspNonce')}" th:inline="javascript">
+    var ctx=[[@{/}]];
+	$(function() {
+		$(".removeUser").click(function() {
+			if (confirm("是否确认冻结账户？")) {
+				$.get(ctx+"user/deleteUser.html", {
+					"id" : $(this).attr("id"),
+					"isDeleted":1
+				}, function(result) {
+					if (result == 0) {
+						alert("冻结失败!");
+					} else {
+						alert("冻结成功!");
+						location.href = ctx+"user/getUsers.html";
+					}
+				});
+			}
+		});
+	});
+</script>
+
+</body>
+</html>

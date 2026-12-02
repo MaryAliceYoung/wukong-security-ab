@@ -1,0 +1,24 @@
+<header th:replace="common/headerAndLeft.html"></header>
+    <div class="right">
+        <div class="location">
+            <strong>你现在所在的位置是:</strong>
+            <span>用户管理页面 >> 用户信息查看页面</span>
+        </div>
+        <div class="providerView">
+            <p><strong>用户名：</strong><span th:text="${user0.loginName}"></span></p>
+             <p><strong>电话：</strong><span th:text="${user0.phone}"></span></p>
+            <p><strong>状态：</strong><span th:text="${user0.isDeleted==1}?'冻结状态':'启用状态'"></span></p>
+            <p><strong>角色：</strong><span th:text="${user0.role==1}?'管理员':'用户'"></span></p>
+            <p><strong>创建时间：</strong><span th:text="${#dates.format(user0.createtime,'yyyy年MM月dd日')}"></span></p>
+
+            <p><strong>图片：</strong><br/><span></span></p>
+            <p style="text-align: center"><span> <img th:src="|/outsideImg/${user0.picPath}|" height="300px"/></span></p>
+            <a href="javaScript:void(0);history.back(-1)">返回</a>
+            
+        </div>
+    </div>
+</section>
+<footer th:replace="common/footer.html"></footer>
+
+</body>
+</html>

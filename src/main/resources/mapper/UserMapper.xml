@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.mapper.UserMapper">
+	<!-- 条件查询用户信息 -->
+	<select id="getAllUser" resultType="user">
+		select * from user
+		<where>
+			<if test="loginName!=null and loginName!=''">
+				and loginName like CONCAT('%',#{loginName},'%')
+			</if>
+			<if test="role!=null and role!=0">
+				and role=#{role}
+			</if>
+		</where>
+	</select>
+		<!-- 修改用户 -->
+	<update id="updateUser" parameterType="user">
+		update user 
+		<trim prefix="set" suffix="where id=#{id}">
+			loginName=#{loginName},
+			phone=#{phone},
+			picPath=#{picPath},
+			isDeleted=#{isDeleted}
+		</trim>
+	</update>
+	
+		<!-- 查询个人详情 -->
+	<select id="getUserById" parameterType="long" resultType="user">
+		select * from user
+			where id=#{id}
+	</select>
+	
+	<!--删除 -->
+	<delete id="deleteUser" parameterType="long">
+		delete from user where id=#{id}
+	</delete>
+	
+	<!-- 登录 -->
+	<select id="login" parameterType="string" resultType="user">
+		select * from user
+			where loginName=#{loginName} and isDeleted=0
+	</select>
+	<!--冻结-->
+	<update id="enabledUser">
+		update user set isDeleted=#{isDeleted}, auth_version=auth_version+1 where id=#{id}
+	</update>
+
+</mapper>
