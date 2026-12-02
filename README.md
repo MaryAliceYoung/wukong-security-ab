@@ -8,6 +8,14 @@
 另新增一个独立的**安全实验留言板**（提交、列表、搜索、删除、身份关联、安全输出），用于存储型 XSS 的输出阶段验证。
 仅在本地授权实验环境使用；攻击测试只针对本机自建实验系统。
 
+**代码仓库**：https://github.com/MaryAliceYoung/wukong-security-ab （分支 `main`）
+
+> **凭据与敏感信息说明**：本仓库**不包含**任何真实 Token、个人数据库口令、会话 ID 或 `.env` 文件。
+> 自动化测试所需的 MySQL DBA 口令通过环境变量 `DB_ADMIN_PASSWORD` 传入（源码中不写死、也不设默认值）；
+> 测试输出中的会话 ID 一律脱敏为 `***REDACTED***`。
+> 仓库中出现的 `LabDb@2026!` / `Lab@Pass2026` 是**本地实验库专用演示账号**的固定口令（仅存在于本机自建
+> 实验库，无任何真实数据），用于让评审者一条命令即可复现；任何非实验环境部署前必须修改。
+
 ---
 
 ## 一、环境要求
@@ -52,7 +60,7 @@ mysql -u root -p < db/03_expire_demo.sql
 | 项目 | 值 |
 |---|---|
 | 账号 | `crowdfunding_app`@`localhost` |
-| 密码 | `LabDb@2026!`（仅实验演示，请勿用于真实环境） |
+| 密码 | `LabDb@2026!`（本地实验库专用演示口令，非真实凭据；非实验环境部署前必须修改） |
 | 权限 | `user`(SELECT/INSERT/UPDATE)、`bill`(SELECT/DELETE)、`goods`(SELECT)、`security_message`(SELECT/INSERT/DELETE)、`security_audit_log`(SELECT/INSERT) |
 | 明确不含 | DROP / ALTER / CREATE / GRANT 等 DDL 与授权权限，无任何全局权限 |
 
@@ -104,6 +112,17 @@ bash tests/run-app.sh stop 8080
 
 ## 四、自动化测试
 
+> **必须先设置 MySQL DBA 口令环境变量**（脚本源码中不保存任何口令，也不会跳过数据库断言）：
+> ```bash
+> # Windows CMD
+> set DB_ADMIN_PASSWORD=<你的DBA口令>
+> # PowerShell
+> $env:DB_ADMIN_PASSWORD='<你的DBA口令>'
+> # Linux / macOS
+> export DB_ADMIN_PASSWORD='<你的DBA口令>'
+> ```
+> 未设置时脚本会打印提示并跳过**数据库断言类**用例，HTTP 用例照常执行。
+
 ```bash
 # 1) 核心单元测试（无外部依赖）
 bash tests/run-core.sh                      # 期望：TOTAL 39 PASS
@@ -122,6 +141,7 @@ python tests/browser_check.py
 
 测试脚本只会对本机实验服务执行攻击载荷，并使用随机命名的临时账号；数据库断言使用 DBA 连接，
 其中的"解除锁定 / 回拨口令时间"仅用于**推进测试状态**，不改变被测代码逻辑。
+脚本输出中的会话 Cookie 一律脱敏为 `JSESSIONID=***REDACTED***`，不会把真实会话标识写进结果文件。
 
 ---
 

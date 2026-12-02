@@ -7,7 +7,7 @@ PASS | A1 重复用户名被拒绝注册 | 响应片段=<!DOCTYPE html><html lan
 PASS | A1 数据库存在用户名唯一约束 uk_user_login | 索引: Non_unique=0 Key=uk_user_login 列=loginName
 PASS | A1 并发注册同名用户仅 1 个成功 | 成功=1 失败=9
 PASS | A 正常账号口令登录成功 | retmsg=登录成功
-PASS | B11 会话 Cookie 带 HttpOnly 标记 | Set-Cookie=['JSESSIONID=0522C0940F8CFDCB30962266A9EA4587; Path=/; HttpOnly']
+PASS | B11 会话 Cookie 带 HttpOnly 标记 | Set-Cookie=['JSESSIONID=***REDACTED***; Path=/; HttpOnly']
 PASS | A 登录后访问受保护资源成功 | HTTP=200
 PASS | A3 会话最大空闲时间为 15 秒（配置 15） | 实测 maxInactiveInterval=15
 PASS | A4 连续 5 次登录失败后账户被锁定 | retmsg=连续5次失败，账户已锁定
@@ -27,20 +27,20 @@ PASS | A 退出后旧 Session 凭证重放返回 HTTP 401 | HTTP=401 body=401 �
 PASS | A 口令修改成功（旧口令正确时允许改密） | HTTP=302 Location=http://127.0.0.1:8081/user/login.html
 PASS | A 口令修改后其他会话旧凭证重放返回 HTTP 401 | HTTP=401 body=
 PASS | A 15 秒无操作后自动退出（旧会话返回 401） | HTTP=401
-PASS | B1 GET  SQL 注入拦截（逻辑闭合型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.031s
+PASS | B1 GET  SQL 注入拦截（逻辑闭合型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.000s
 PASS | B1 GET  SQL 注入拦截（时间盲注型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.016s
 PASS | B1 GET  SQL 注入拦截（UNION 注入型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.015s
-PASS | B1 GET  SQL 注入拦截（报错注入型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.032s
-PASS | B1 GET  SQL 注入拦截（注释绕过型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.015s
+PASS | B1 GET  SQL 注入拦截（报错注入型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.031s
+PASS | B1 GET  SQL 注入拦截（注释绕过型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.016s
 PASS | B1 GET  SQL 注入拦截（堆叠查询型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.016s
-PASS | B1 GET  SQL 注入拦截（宽字节型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.047s
+PASS | B1 GET  SQL 注入拦截（宽字节型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.015s
 PASS | B1 POST 表单 SQL 注入拦截 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"}
 PASS | B1 JSON 请求体 SQL 注入拦截 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"}
 PASS | B1 Cookie 通道 SQL 注入拦截 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"}
 PASS | B1 文本请求体 SQL 注入拦截 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"}
 PASS | B1 Multipart 文件上传通道 SQL 注入拦截 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"}
-PASS | B1 时间盲注被拦截且响应耗时 < 1 秒 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.015s
-PASS | B1 时间盲注未被执行（响应耗时 < 1 秒） | 实测 0.015 秒
+PASS | B1 时间盲注被拦截且响应耗时 < 1 秒 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"} elapsed=0.016s
+PASS | B1 时间盲注未被执行（响应耗时 < 1 秒） | 实测 0.016 秒
 PASS | B2 GET  XSS 拦截（Script 标签型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"XSS"}
 PASS | B2 GET  XSS 拦截（Img onerror 型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"XSS"}
 PASS | B2 GET  XSS 拦截（SVG onload 型） | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"XSS"}
@@ -50,18 +50,18 @@ PASS | B2 GET  XSS 拦截（大小写混淆型） | HTTP=400 body={"error":"请�
 PASS | B2 POST 表单 XSS 拦截 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"XSS"}
 PASS | B2 JSON 请求体 XSS 拦截 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"XSS"}
 PASS | B2 Cookie 通道 XSS 拦截 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"XSS"}
-PASS | B3 攻击行为已持久化到数据库审计表 | 记录数=159 类型=['SQL_INJECTION', 'XSS']
-PASS | B3 审计记录含时间/IP/地址/方法/类型/特征/处置结果 | 示例=(datetime.datetime(2026, 12, 2, 17, 32, 4), '127.0.0.1', '/user/login.html', 'GET', 'XSS', 'COOKIE', 'XSS/SCRIPT_TAG', 'BLOCK', 400)
+PASS | B3 攻击行为已持久化到数据库审计表 | 记录数=200 类型=['SQL_INJECTION', 'XSS']
+PASS | B3 审计记录含时间/IP/地址/方法/类型/特征/处置结果 | 示例=(datetime.datetime(2026, 12, 2, 21, 46, 1), '127.0.0.1', '/user/login.html', 'GET', 'XSS', 'COOKIE', 'XSS/SCRIPT_TAG', 'BLOCK', 400)
 PASS | B3 审计记录覆盖多输入通道 | 通道集合=['BODY', 'COOKIE', 'JSON', 'PARAM', 'QUERY']
 PASS | B3 审计日志未记录明文口令 | 命中数=0
-PASS | B3 攻击日志文件持久化落盘 | 文件大小=58059 字节
+PASS | B3 攻击日志文件持久化落盘 | 文件大小=92343 字节
 PASS | B4 预置 <svg onload> 在页面被转义且未原样输出 | 命中转义=True
 PASS | B4 预置 HTML 实体在页面被二次转义且未还原为脚本 | 命中转义=True
 PASS | B4 页面不存在未经处理的 th:utext 输出 | 
 PASS | B4 数据库按原文保存用户输入（入库阶段未转义） | 原文样本=['<svg onload=alert(1)>', '&#97;&#108;&#101;&#114;&#116;&#40;&#49;&#41;']
-PASS | B5 CSP 响应头存在且包含有效策略 | CSP=default-src 'self'; script-src 'self' 'nonce-vNisZt9s2xXNG6TGPSoI4KX1'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; bas
+PASS | B5 CSP 响应头存在且包含有效策略 | CSP=default-src 'self'; script-src 'self' 'nonce-Mn5QJ09W1LDl1PAzYquEAHuB'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; bas
 PASS | B5 X-Content-Type-Options: nosniff 响应头存在 | nosniff
-PASS | B5 会话 Cookie 使用 HttpOnly | Set-Cookie=['JSESSIONID=375F0B7362FD5D701392E60DAF9F2837; Path=/; HttpOnly']
+PASS | B5 会话 Cookie 使用 HttpOnly | Set-Cookie=['JSESSIONID=***REDACTED***; Path=/; HttpOnly']
 PASS | B5 服务端不泄露数据库异常信息（错误响应无 SQL/版本信息） | 页面长度=2821
 PASS | B5 非法输入响应不暴露 SQL 语句与数据库版本 | HTTP=400 body={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"}
 PASS | B5 应用账号仅具备业务所需的最小权限 | GRANT USAGE ON *.* TO `crowdfunding_app`@`localhost` GRANT SELECT, DELETE ON `crowdfunding`.`bill` TO `crowdfunding_app`@`localhost` GRANT SELECT ON `crowdfunding`.`goods` TO `crowdfunding_app`@`localhost` GRANT SELECT, 
@@ -76,8 +76,8 @@ PASS | 业务-订单详情可访问 | HTTP=200
 PASS | 业务-用户详情可访问 | HTTP=200
 PASS | 业务-留言提交并保存 | HTTP=302
 PASS | 业务-留言列表展示与搜索 | 命中=True
-PASS | 业务-留言与用户身份关联 | 作者=lab_a_262aa782
-PASS | 业务-留言入库并记录作者 | 行=((8, 'lab_a_262aa782'),)
+PASS | 业务-留言与用户身份关联 | 作者=lab_a_0cc38661
+PASS | 业务-留言入库并记录作者 | 行=((12, 'lab_a_0cc38661'),)
 PASS | 业务-留言删除生效 | HTTP=302 剩余=0
 PASS | 业务-普通用户访问管理页面被拒绝(403) | HTTP=403
 

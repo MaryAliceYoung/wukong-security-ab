@@ -31,8 +31,16 @@ TEST_MODE = os.environ.get("SECURITY_TEST_MODE", "0") == "1"
 DB_HOST = os.environ.get("DB_HOST", "127.0.0.1")
 DB_PORT = int(os.environ.get("DB_PORT", "3306"))
 DB_USER = os.environ.get("DB_ADMIN_USER", "root")
-DB_PASSWORD = os.environ.get("DB_ADMIN_PASSWORD", "123456")
+# DBA 口令不写入源码、也不设默认值：必须通过环境变量传入，避免把个人数据库口令提交进仓库。
+#   Windows CMD : set DB_ADMIN_PASSWORD=<你的DBA口令>
+#   PowerShell  : $env:DB_ADMIN_PASSWORD='<你的DBA口令>'
+#   Linux/macOS : export DB_ADMIN_PASSWORD='<你的DBA口令>'
+DB_PASSWORD = os.environ.get("DB_ADMIN_PASSWORD", "")
 DB_NAME = os.environ.get("DB_NAME", "crowdfunding")
+# 本地实验库专用应用账号 crowdfunding_app 的口令，仅用于验证"数据库最小权限"，
+# 与 db/02_grants.sql 中创建的账号保持一致；可通过环境变量覆盖。
+DB_APP_USER = os.environ.get("DB_APP_USER", "crowdfunding_app")
+DB_APP_PASSWORD = os.environ.get("DB_APP_PASSWORD", "LabDb@2026!")
 
 RESULTS = []
 LOG_LINES = []
@@ -94,6 +102,18 @@ def set_cookies(resp):
     return [v] if v else []
 
 
+def mask_session(values):
+    """会话标识脱敏：只保留 Cookie 的属性名与 HttpOnly 等标记，会话 ID 本身不入日志、不入仓库。"""
+    if not values:
+        return "无"
+    if isinstance(values, str):
+        values = [values]
+    out = []
+    for v in values:
+        out.append(re.sub(r"(JSESSIONID=)[^;\s]+", r"\1***REDACTED***", str(v)))
+    return str(out)
+
+
 def login_body(resp):
     try:
         return json.loads(resp.text)
@@ -103,6 +123,7 @@ def login_body(resp):
 
 def db():
     if not DB_PASSWORD:
+        log("提示：未设置环境变量 DB_ADMIN_PASSWORD，数据库断言用例将被跳过（HTTP 用例照常执行）。")
         return None
     try:
         import pymysql
@@ -274,7 +295,7 @@ def test_a_group(conn):
 
     # B11 HttpOnly（顺带在 A 组用例中确认会话 Cookie 属性）
     sc = set_cookies(login(c, name, strong))
-    ok("B11 会话 Cookie 带 HttpOnly 标记", any("HttpOnly" in x for x in sc), "Set-Cookie=%s" % (sc or "无"))
+    ok("B11 会话 Cookie 带 HttpOnly 标记", any("HttpOnly" in x for x in sc), "Set-Cookie=%s" % mask_session(sc))
 
     # A3 会话有效性
     r = c.get(BASE + "/lab/session", allow_redirects=False, timeout=10)
@@ -591,7 +612,7 @@ def test_b_group(ctx_user, conn):
     ok("B5 X-Content-Type-Options: nosniff 响应头存在",
        r.headers.get("X-Content-Type-Options") == "nosniff", r.headers.get("X-Content-Type-Options"))
     sc = set_cookies(login(new_client(), ctx_user["user"], ctx_user["password"]))
-    ok("B5 会话 Cookie 使用 HttpOnly", any("HttpOnly" in x for x in sc), "Set-Cookie=%s" % (sc or "无"))
+    ok("B5 会话 Cookie 使用 HttpOnly", any("HttpOnly" in x for x in sc), "Set-Cookie=%s" % mask_session(sc))
     ok("B5 服务端不泄露数据库异常信息（错误响应无 SQL/版本信息）",
        "SQLException" not in r.text and "mysql" not in r.text.lower(),
        "页面长度=%d" % len(r.text))
@@ -614,8 +635,8 @@ def test_b_group(ctx_user, conn):
             ok("B5 应用账号无全局权限（仅有库/表级授权）", "ON *.*" in grants and "GRANT ALL" not in grants,
                grants[:220])
             try:
-                app_conn = pymysql.connect(host=DB_HOST, port=DB_PORT, user="crowdfunding_app",
-                                           password="LabDb@2026!", database=DB_NAME, charset="utf8mb4")
+                app_conn = pymysql.connect(host=DB_HOST, port=DB_PORT, user=DB_APP_USER,
+                                           password=DB_APP_PASSWORD, database=DB_NAME, charset="utf8mb4")
                 try:
                     db_query(app_conn, "DROP TABLE crowdfunding.security_message")
                     record("B5 应用账号无 DDL 权限（DROP 被拒绝）", "FAIL", "以应用账号执行 DROP 居然成功")

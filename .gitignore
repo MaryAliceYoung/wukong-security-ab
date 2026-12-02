@@ -32,7 +32,55 @@ build/
 ### VS Code ###
 .vscode/
 
+### 运行期产物 / 编译缓存 ###
 logs/
 uploads/
 core-out/
+*.log
+*.class
+*.jar
+!maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.jar
+out/
+bin/
+.cache/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+node_modules/
+coverage/
+*.tmp
+*.swp
+*.bak
+*~
+
+### 系统与编辑器杂项 ###
+.DS_Store
+Thumbs.db
+desktop.ini
+
+### 敏感配置 / 凭据（本仓库不得提交） ###
+.env
+.env.*
+*.env
+!*.env.example
+qq.env
+application-local.properties
+application-*.local.properties
+application-local.yml
+application-*.local.yml
+secrets/
+secrets.yaml
+secrets.yml
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_rsa.*
+credentials.xml
+.mvn/settings.xml
+.mvn/settings-security.xml
+
 # 保留测试结果与截图作为验收证据，不忽略

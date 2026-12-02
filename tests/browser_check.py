@@ -16,6 +16,7 @@ import html
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -27,7 +28,8 @@ BASE = os.environ.get("BASE", "http://127.0.0.1:8080").rstrip("/")
 OUT = pathlib.Path(__file__).resolve().parent / "screenshots"
 OUT.mkdir(parents=True, exist_ok=True)
 DB_USER = os.environ.get("DB_ADMIN_USER", "root")
-DB_PASSWORD = os.environ.get("DB_ADMIN_PASSWORD", "123456")
+# DBA 口令不写入源码、不设默认值，必须通过环境变量传入（见 README「四、自动化测试」）。
+DB_PASSWORD = os.environ.get("DB_ADMIN_PASSWORD", "")
 
 RESULTS = []
 
@@ -137,6 +139,8 @@ def main():
             set_cookie = resp.headers.get("set-cookie", "")
         except Exception:
             pass
+        # 会话标识脱敏：只保留 Cookie 属性名与 HttpOnly 等标记，会话 ID 本身不入截图、不入仓库
+        set_cookie = re.sub(r"(JSESSIONID=)[^;\s]+", r"\1***REDACTED***", set_cookie or "")
         record("浏览器-CSP 响应头存在且含有效策略",
                "default-src 'self'" in csp and "script-src" in csp and "object-src 'none'" in csp, csp[:160])
         ev_rows = "".join(
@@ -182,9 +186,11 @@ def main():
 
         # ---------- 9. 数据库最小权限证据 ----------
         try:
-            out = subprocess.run(["mysql", "-u" + DB_USER, "-p" + DB_PASSWORD, "-e",
-                                  "SHOW GRANTS FOR 'crowdfunding_app'@'localhost';"],
-                                 capture_output=True, text=True, timeout=60)
+            cmd = ["mysql", "-u" + DB_USER]
+            if DB_PASSWORD:
+                cmd.append("-p" + DB_PASSWORD)
+            cmd += ["-e", "SHOW GRANTS FOR 'crowdfunding_app'@'localhost';"]
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
             grants = out.stdout.strip() or out.stderr.strip()
         except Exception as e:
             grants = "无法执行 mysql 客户端: %r" % (e,)
