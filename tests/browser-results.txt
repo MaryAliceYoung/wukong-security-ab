@@ -1,0 +1,14 @@
+PASS | 浏览器-管理员登录成功 | 当前地址=http://127.0.0.1:8080/user/index.html
+PASS | 浏览器-预置存储型 XSS 以文本形式展示 | 页面可见文本包含原始标记=True
+PASS | 浏览器-留言板加载过程未触发 XSS 弹窗 | 全部弹窗=[('alert', '登录成功')]
+PASS | 浏览器-页面无未捕获脚本错误 | 错误=[]
+PASS | 浏览器-刷新页面后仍未触发脚本 | 全部弹窗=[('alert', '登录成功')]
+PASS | 浏览器-提交 XSS 留言被服务端拦截(400) | 响应内容片段={"error":"请求被安全过滤器拒绝","type":"XSS"}
+PASS | 浏览器-拦截后未触发脚本 | 全部弹窗=[('alert', '登录成功')]
+PASS | 浏览器-GET 通道 SQL 注入被拦截(400) | 响应内容片段={"error":"请求被安全过滤器拒绝","type":"SQL_INJECTION"}
+PASS | 浏览器-CSP 响应头存在且含有效策略 | default-src 'self'; script-src 'self' 'nonce-AgrErqrzviiL9OSt6Br9OEQD'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'sel
+PASS | 浏览器-更换用户访问留言板未执行存储型 XSS | 全部弹窗=[('alert', '登录成功'), ('alert', '登录成功')]
+PASS | 浏览器-更换用户可见留言原文（按转义后的文本展示） | 已加载留言板
+PASS | 浏览器-数据库权限证据已采集 | Grants for crowdfunding_app@localhost
+
+浏览器验证汇总：12/12 通过

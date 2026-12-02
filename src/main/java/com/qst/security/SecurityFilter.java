@@ -12,14 +12,19 @@ public class SecurityFilter implements Filter {
     private static final ObjectMapper JSON=new ObjectMapper();
     private static final SecureRandom RNG=new SecureRandom();
     private static final int LIMIT=1024*1024;
-    private static class Block extends RuntimeException {final String type,channel;Block(String t,String c){type=t;channel=c;}}
-    private void inspect(String value,String channel){if(value!=null && value.length()>LIMIT)throw new Block("INPUT_TOO_LARGE",channel);String t=AttackDetector.detect(value);if(t!=null)throw new Block(t,channel);}
+    private final AuditService audit;
+    public SecurityFilter(AuditService audit){this.audit=audit;}
+    private static class Block extends RuntimeException {final String type,channel,rule;Block(String t,String c){this(t,c,null);}Block(String t,String c,String r){super(t,null,false,false);type=t;channel=c;rule=r;}}
+    private void inspect(String value,String channel){if(value!=null && value.length()>LIMIT)throw new Block("INPUT_TOO_LARGE",channel);String t=AttackDetector.detect(value);if(t!=null){String rule=AttackDetector.detectRule(value);throw new Block(t,channel,rule);}}
     private void json(JsonNode n,int depth){if(depth>64)throw new Block("JSON_TOO_DEEP","JSON");if(n.isTextual())inspect(n.asText(),"JSON");else if(n.isObject()){Iterator<Map.Entry<String,JsonNode>> it=n.fields();while(it.hasNext()){Map.Entry<String,JsonNode> e=it.next();inspect(e.getKey(),"JSON_KEY");json(e.getValue(),depth+1);}}else if(n.isArray())for(JsonNode c:n)json(c,depth+1);}
     private byte[] read(InputStream in)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(out.size()+n>LIMIT)throw new Block("INPUT_TOO_LARGE","BODY");out.write(b,0,n);}return out.toByteArray();}
     private void reject(HttpServletRequest r,HttpServletResponse s,Block b)throws IOException{
         // No passwords, cookies or payloads are written to log; fixed event type, sanitized URI.
         String uri=r.getRequestURI().replaceAll("[\\r\\n\\p{Cntrl}]","_");if(uri.length()>240)uri=uri.substring(0,240);
-        AUDIT.warn("event={} channel={} method={} path={} ip={} action=BLOCK status=400",b.type,b.channel,r.getMethod(),uri,r.getRemoteAddr());
+        String ip=r.getRemoteAddr()==null?"unknown":r.getRemoteAddr().replaceAll("[\\r\\n\\p{Cntrl}]","_");
+        String signature=b.rule==null?b.type:b.rule;
+        AUDIT.warn("event={} channel={} signature={} method={} path={} ip={} action=BLOCK status=400",b.type,b.channel,signature,r.getMethod(),uri,ip);
+        if(audit!=null)audit.record(b.type,b.channel,signature,uri,r.getMethod(),ip,400);
         s.setStatus(400);s.setContentType("application/json;charset=UTF-8");s.getWriter().write("{\"error\":\"请求被安全过滤器拒绝\",\"type\":\""+b.type+"\"}");
     }
     @Override public void doFilter(ServletRequest req,ServletResponse res,FilterChain chain)throws IOException,ServletException{

@@ -27,8 +27,8 @@
         <h2 class="leftH2"><span class="span1"></span>功能列表 <span></span></h2>
         <nav>
             <ul class="list">
-                <li th:if="${session.user.role==1}"><a th:href="|${#request.contextPath}/user/getUsers.html?index0=1|">用户管理</a></li>
-                 <li th:if="${session.user.role==1}"><a th:href="|${#httpServletRequest.getContextPath()}/bill/getBills.html?index0=2|">订单管理</a></li>
+                <li th:if="${session.user != null and session.user.role==1}"><a th:href="|${#request.contextPath}/user/getUsers.html?index0=1|">用户管理</a></li>
+                 <li th:if="${session.user != null and session.user.role==1}"><a th:href="|${#httpServletRequest.getContextPath()}/bill/getBills.html?index0=2|">订单管理</a></li>
                 <li><a th:href="@{/lab/messages}">安全实验留言板</a></li><li><a th:href="@{/user/changePassword.html}">修改口令</a></li><li><a th:href="|${#request.contextPath}/user/logout.html?index0=3|">退出系统</a></li>
             </ul>
         </nav>

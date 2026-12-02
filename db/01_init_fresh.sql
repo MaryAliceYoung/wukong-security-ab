@@ -126,3 +126,22 @@ UPDATE `user` SET password_changed_at=UNIX_TIMESTAMP(NOW())*1000;
 DROP TABLE IF EXISTS security_message;
 CREATE TABLE security_message(id BIGINT PRIMARY KEY AUTO_INCREMENT,author VARCHAR(50) NOT NULL,content VARCHAR(500) NOT NULL,created_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO security_message(author,content,created_at) VALUES ('实验预置数据','<svg onload=alert(1)>',NOW()),('实验预置数据','&#97;&#108;&#101;&#114;&#116;&#40;&#49;&#41;',NOW());
+
+-- ============ B组-3 安全审计日志表（攻击行为留痕，持久化保存）============
+DROP TABLE IF EXISTS security_audit_log;
+CREATE TABLE security_audit_log(
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  trace_id VARCHAR(64) NOT NULL,
+  event_time DATETIME NOT NULL,
+  ip VARCHAR(64) NOT NULL,
+  uri VARCHAR(300) NOT NULL,
+  method VARCHAR(16) NOT NULL,
+  attack_type VARCHAR(64) NOT NULL,
+  channel VARCHAR(32) NOT NULL,
+  signature VARCHAR(128) DEFAULT NULL,
+  action VARCHAR(32) NOT NULL,
+  status INT NOT NULL,
+  KEY idx_event_time(event_time),
+  KEY idx_attack_type(attack_type),
+  KEY idx_ip(ip)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='安全攻击行为审计日志';

@@ -1,0 +1,12 @@
+<html><head><meta charset="utf-8"><style>
+        body{font-family:Consolas,'Microsoft YaHei';padding:24px;background:#fff}
+        pre{background:#f4f4f4;border:1px solid #ccc;padding:16px;font-size:13px;white-space:pre-wrap}
+        h3{font-family:'Microsoft YaHei'}</style></head><body>
+        <h3>数据库最小权限证据（mysql 客户端真实输出，非手工编造）</h3>
+        <pre>Grants for crowdfunding_app@localhost
+GRANT USAGE ON *.* TO `crowdfunding_app`@`localhost`
+GRANT SELECT, DELETE ON `crowdfunding`.`bill` TO `crowdfunding_app`@`localhost`
+GRANT SELECT ON `crowdfunding`.`goods` TO `crowdfunding_app`@`localhost`
+GRANT SELECT, INSERT ON `crowdfunding`.`security_audit_log` TO `crowdfunding_app`@`localhost`
+GRANT SELECT, INSERT, DELETE ON `crowdfunding`.`security_message` TO `crowdfunding_app`@`localhost`
+GRANT SELECT, INSERT, UPDATE ON `crowdfunding`.`user` TO `crowdfunding_app`@`localhost`</pre></body></html>

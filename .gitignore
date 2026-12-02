@@ -35,4 +35,4 @@ build/
 logs/
 uploads/
 core-out/
-tests/http-results.txt
+# 保留测试结果与截图作为验收证据，不忽略
